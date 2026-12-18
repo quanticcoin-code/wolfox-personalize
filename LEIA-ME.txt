@@ -1,0 +1,20 @@
+WOLFOX PERSONALIZE — versão ligada ao Supabase
+
+Conteúdo: index.html (site público + área de administração).
+
+Configuração já incluída:
+- Supabase Project URL: https://tbmsmhnflrbywzamyudt.supabase.co
+- Publishable key: chave pública fornecida pelo proprietário.
+
+Publicação recomendada: Cloudflare Pages, com este index.html na raiz do repositório GitHub. Não é necessário servidor no computador.
+
+Administração:
+1. Abrir o botão “Área reservada”.
+2. Iniciar sessão com o utilizador administrador criado no Supabase Auth.
+3. Gerir produtos, imagens, categorias, subcategorias, materiais, cores e contactos.
+
+Notas importantes:
+- Não existe formulário nem sistema de encomendas. Os contactos abrem directamente telefone, WhatsApp ou email.
+- Nunca colocar uma service_role/secret key no HTML.
+- O site usa a Publishable key e depende das políticas RLS já configuradas no Supabase.
+- A pasta de imagens pública utilizada é wolfox-images.

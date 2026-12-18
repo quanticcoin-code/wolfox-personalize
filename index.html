@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WOLFOX PERSONALIZE — Idealiza, Criamos | YSWD</title>
+  <style>
+    :root {
+      --bg-black: #090808;
+      --bg-card: rgba(24, 20, 18, 0.85);
+      --bg-card-solid: #181412;
+      --accent-orange: #FF6B00;
+      --accent-orange-glow: rgba(255, 107, 0, 0.35);
+      --wood-brown: #8B5A2B;
+      --wood-light: #D4A373;
+      --text-white: #FAF8F5;
+      --text-muted: #A89F96;
+      --border-subtle: rgba(212, 163, 115, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-black);
+      color: var(--text-white);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .display-font {
+      font-family: 'Arial Black', 'Impact', system-ui, sans-serif;
+      letter-spacing: -0.5px;
+    }
+
+    .mono-font {
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    /* CANVAS INTERATIVO DE FUNDO */
+    #interactive-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* CURSOR PERSONALIZADO */
+    .cursor-ring {
+      position: fixed;
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid var(--accent-orange);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.25s ease,
+                  border-color 0.25s ease;
+    }
+
+    .cursor-ring.hovering {
+      width: 58px;
+      height: 58px;
+      background-color: rgba(255, 107, 0, 0.16);
+      border-color: var(--wood-light);
+    }
+
+    @media (hover: none) {
+      .cursor-ring { display: none; }
+    }
+
+    .site-wrapper {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* HEADER / NAVEGAÇÃO */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 8, 8, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-family: 'Arial Black', system-ui, sans-serif;
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--text-white);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .logo span {
+      color: var(--accent-orange);
+    }
+
+    .logo-badge {
+      font-family: 'Courier New', monospace;
+      font-size: 0.72rem;
+      background: linear-gradient(135deg, var(--wood-brown), #5C3A1B);
+      color: var(--text-white);
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 1.5px;
+      border: 1px solid rgba(212, 163, 115, 0.35);
+    }
+
+    nav {
+      display: flex;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.55rem 1.15rem;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-btn:hover {
+      color: var(--text-white);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-orange);
+      color: #090808;
+      box-shadow: 0 4px 18px var(--accent-orange-glow);
+    }
+
+    /* TRANSIÇÃO DE PÁGINAS */
+    .page-section {
+      display: none;
+      opacity: 0;
+    }
+
+    .page-section.active {
+      display: block;
+      animation: pageReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 3.5rem 5%;
+    }
+
+    /* BOTÕES */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--accent-orange);
+      color: #090808;
+      font-weight: 800;
+      padding: 0.95rem 1.85rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.2s;
+      box-shadow: 0 6px 24px rgba(255, 107, 0, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(255, 107, 0, 0.48);
+      background: #FF7B1C;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(139, 90, 43, 0.16);
+      color: var(--text-white);
+      font-weight: 600;
+      padding: 0.95rem 1.85rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: 1px solid var(--wood-light);
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .btn-outline:hover {
+      background: var(--wood-brown);
+      border-color: var(--wood-brown);
+      transform: translateY(-3px);
+    }
+
+    /* HERO PÁGINA INICIAL */
+    .hero {
+      padding: 5.5rem 5% 4.5rem;
+      max-width: 1220px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-kicker {
+      font-family: 'Courier New', monospace;
+      color: var(--wood-light);
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .hero-kicker::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: var(--accent-orange);
+    }
+
+    .hero h1 {
+      font-size: clamp(3.2rem, 6.8vw, 5.8rem);
+      line-height: 0.96;
+      font-weight: 900;
+      letter-spacing: -2px;
+    }
+
+    .hero h1 .outline-word {
+      color: transparent;
+      -webkit-text-stroke: 2px var(--text-white);
+      transition: all 0.4s ease;
+    }
+
+    .hero h1:hover .outline-word {
+      color: var(--accent-orange);
+      -webkit-text-stroke: 2px var(--accent-orange);
+    }
+
+    .hero h1 .dot {
+      color: var(--accent-orange);
+    }
+
+    .hero-side p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* FAIXA DESLIZANTE (MARQUEE) */
+    .marquee-wrap {
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(24, 20, 18, 0.75);
+      padding: 0.9rem 0;
+      overflow: hidden;
+      display: flex;
+      user-select: none;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 2.5rem;
+      white-space: nowrap;
+      animation: scrollMarquee 26s linear infinite;
+      font-family: 'Courier New', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--wood-light);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .marquee-track span.sep {
+      color: var(--accent-orange);
+    }
+
+    @keyframes scrollMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* BANNER YSWD */
+    .yswd-banner {
+      background: linear-gradient(145deg, rgba(28, 21, 17, 0.92), rgba(12, 10, 9, 0.95));
+      border: 1px solid rgba(212, 163, 115, 0.28);
+      border-radius: 20px;
+      padding: 3.5rem 2.2rem;
+      text-align: center;
+      margin: 2rem 0 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .yswd-banner::after {
+      content: "YSWD";
+      position: absolute;
+      right: -15px;
+      bottom: -30px;
+      font-family: 'Arial Black', sans-serif;
+      font-size: 8.5rem;
+      font-weight: 900;
+      color: rgba(255, 107, 0, 0.05);
+      pointer-events: none;
+    }
+
+    .yswd-tag {
+      font-family: 'Courier New', monospace;
+      color: var(--accent-orange);
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      margin-bottom: 0.85rem;
+      display: block;
+    }
+
+    .yswd-banner h2 {
+      font-size: clamp(1.5rem, 3vw, 2.35rem);
+      max-width: 850px;
+      margin: 0 auto 1rem;
+      line-height: 1.25;
+    }
+
+    .yswd-banner p {
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    /* CARTÕES COM EFEITO TILT 3D */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .card:hover {
+      border-color: var(--accent-orange);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .card-icon {
+      font-family: 'Courier New', monospace;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.22), rgba(139, 90, 43, 0.22));
+      border: 1px solid rgba(255, 107, 0, 0.4);
+      color: var(--accent-orange);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      margin-bottom: 1.25rem;
+      font-size: 1.15rem;
+    }
+
+    .card h3 {
+      margin-bottom: 0.6rem;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    /* PÁGINA 2: YSWD, CORES & ESPECIFICAÇÕES */
+    .section-title {
+      font-size: clamp(1.9rem, 3.8vw, 2.6rem);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 2.5rem;
+      max-width: 720px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4.5rem;
+    }
+
+    .step-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-orange);
+      padding: 1.75rem;
+      border-radius: 12px;
+      transition: transform 0.3s ease;
+    }
+
+    .step-box:hover {
+      transform: translateY(-5px);
+    }
+
+    .step-num {
+      font-family: 'Courier New', monospace;
+      color: var(--wood-light);
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .filaments-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 4.5rem;
+    }
+
+    .swatch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .swatch-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--wood-light);
+    }
+
+    .swatch-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      margin: 0 auto 0.85rem;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.45), 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .swatch-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .swatch-type {
+      font-family: 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: var(--wood-light);
+      margin-top: 4px;
+    }
+
+    .specs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 4.5rem;
+      background: var(--bg-card);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .specs-table th, .specs-table td {
+      padding: 1.1rem 1.35rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .specs-table th {
+      background: linear-gradient(90deg, var(--wood-brown), #5C3A1B);
+      color: var(--text-white);
+    }
+
+    .specs-table td {
+      color: var(--text-muted);
+    }
+
+    .contact-box {
+      background: var(--bg-card);
+      border: 1px solid var(--wood-brown);
+      border-radius: 18px;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+
+    .contact-form input, .contact-form textarea, .contact-form select {
+      width: 100%;
+      background: rgba(9, 8, 8, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-white);
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .contact-form input:focus, .contact-form textarea:focus, .contact-form select:focus {
+      outline: none;
+      border-color: var(--accent-orange);
+      box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.15);
+    }
+
+    /* PÁGINA 3: GLOSSÁRIO (CLASSES & SUBCLASSES) */
+    .filter-group {
+      margin-bottom: 1.6rem;
+    }
+
+    .filter-label {
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--wood-light);
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chip:hover {
+      border-color: var(--wood-light);
+      color: var(--text-white);
+      transform: translateY(-2px);
+    }
+
+    .chip.active {
+      background: var(--accent-orange);
+      color: #090808;
+      border-color: var(--accent-orange);
+      box-shadow: 0 4px 15px var(--accent-orange-glow);
+    }
+
+    .chip.sub-chip.active {
+      background: var(--wood-brown);
+      color: var(--text-white);
+      border-color: var(--wood-light);
+      box-shadow: 0 4px 15px rgba(139, 90, 43, 0.4);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.6rem;
+      margin-top: 2.2rem;
+    }
+
+    .gallery-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-6px);
+      border-color: var(--accent-orange);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .gallery-img-wrap {
+      width: 100%;
+      height: 230px;
+      background: linear-gradient(135deg, #1E1814, #120F0D);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .gallery-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gallery-item:hover .gallery-img-wrap img {
+      transform: scale(1.07);
+    }
+
+    .gallery-placeholder {
+      text-align: center;
+      padding: 1rem;
+      color: var(--wood-light);
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+    }
+
+    .gallery-info {
+      padding: 1.25rem;
+    }
+
+    .gallery-tags {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+
+    .tag-class {
+      font-family: 'Courier New', monospace;
+      font-size: 0.72rem;
+      background: rgba(255, 107, 0, 0.18);
+      color: var(--accent-orange);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .tag-sub {
+      font-family: 'Courier New', monospace;
+      font-size: 0.72rem;
+      background: rgba(139, 90, 43, 0.3);
+      color: var(--wood-light);
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .gallery-info h4 {
+      font-size: 1.1rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .gallery-info p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    /* LIGHTBOX MODAL */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 8, 8, 0.92);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+      animation: pageReveal 0.3s ease forwards;
+    }
+
+    .lightbox-card {
+      background: var(--bg-card-solid);
+      border: 1px solid var(--wood-brown);
+      border-radius: 18px;
+      max-width: 720px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(9, 8, 8, 0.85);
+      color: var(--text-white);
+      border: 1px solid var(--border-subtle);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .lightbox-close:hover {
+      background: var(--accent-orange);
+      color: #090808;
+    }
+
+    .lightbox-media {
+      width: 100%;
+      max-height: 440px;
+      background: #14110F;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .lightbox-media img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: contain;
+    }
+
+    .lightbox-body {
+      padding: 1.75rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 2.5rem 5%;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-top: 4rem;
+      background: rgba(9, 8, 8, 0.78);
+    }
+
+    @media (max-width: 840px) {
+      .hero, .contact-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .contact-actions,.admin-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .contact-link{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:8px;background:var(--accent-orange);color:#090808;text-decoration:none;font-weight:800;border:1px solid var(--accent-orange)}
+    .contact-link.secondary{background:transparent;color:var(--text-white);border-color:var(--wood-light)}
+    .admin-launch{position:fixed;right:16px;bottom:16px;z-index:1200;background:#21170f;color:#d4a373;border:1px solid #8b5a2b;border-radius:999px;padding:9px 14px;cursor:pointer}
+    .admin-overlay{display:none;position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.94);overflow:auto;padding:24px}
+    .admin-overlay.open{display:block}.admin-panel{max-width:1100px;margin:20px auto;background:#181412;border:1px solid #8b5a2b;border-radius:16px;padding:24px}
+    .admin-panel h2,.admin-panel h3{color:#ff6b00;margin:12px 0}.admin-panel input,.admin-panel textarea,.admin-panel select{width:100%;padding:11px;margin:6px 0 12px;background:#090808;color:#faf8f5;border:1px solid rgba(212,163,115,.35);border-radius:7px}
+    .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.admin-tabs button,.admin-row button{padding:8px 12px;border-radius:7px;border:1px solid #8b5a2b;background:#2b1d13;color:#fff;cursor:pointer}
+    .admin-list{display:grid;gap:8px;margin-top:12px}.admin-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px;background:#0d0b0a;border:1px solid rgba(212,163,115,.2);border-radius:8px;flex-wrap:wrap}.admin-row span{flex:1;min-width:150px}.admin-status{color:#d4a373;min-height:24px}.admin-close{float:right;background:transparent;color:white;border:1px solid #8b5a2b;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .admin-product-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.admin-product-form textarea{min-height:90px}.admin-product-form .wide{grid-column:1/-1}
+    .gallery-placeholder{padding:3rem;text-align:center;color:var(--text-muted);width:100%}
+    @media(max-width:700px){.admin-overlay{padding:8px}.admin-panel{padding:14px}.contact-box{padding:1.3rem}}
+
+  </style>
+</head>
+<body>
+
+  <canvas id="interactive-bg"></canvas>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <div class="site-wrapper">
+    <header>
+      <div class="logo hover-target" onclick="showPage('inicio')">
+        WOLFOX <span>PERSONALIZE</span>
+        <span class="logo-badge">YSWD</span>
+      </div>
+      <nav>
+        <button class="nav-btn active hover-target" id="btn-inicio" onclick="showPage('inicio')">Início</button>
+        <button class="nav-btn hover-target" id="btn-yswd" onclick="showPage('yswd')">YSWD &amp; Materiais</button>
+        <button class="nav-btn hover-target" id="btn-glossario" onclick="showPage('glossario')">Glossário</button>
+      </nav>
+    </header>
+
+    <!-- PÁGINA 1: INÍCIO -->
+    <section id="page-inicio" class="page-section active">
+      <div class="hero">
+        <div>
+          <span class="hero-kicker">Oficina Criativa &amp; Técnica</span>
+          <h1>Idealiza,<br><span class="outline-word">Criamos</span><span class="dot">.</span></h1>
+        </div>
+        <div class="hero-side">
+          <p>
+            Na <strong>Wolfox Personalize</strong>, não vendemos apenas peças pré-feitas.
+            Desde um porta-chaves único até um projeto completo e funcional construído do zero:
+            tu escolhes a forma, a cor, o material e o tamanho.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary hover-target" onclick="showPage('yswd')">Contactar a Wolfox &#8594;</button>
+            <button class="btn-outline hover-target" onclick="showPage('glossario')">Explorar Glossário</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="marquee-wrap">
+        <div class="marquee-track">
+          <span>Laser 2D em Madeira <span class="sep">&#10022;</span></span>
+          <span>Impressão 3D FDM &amp; Resina <span class="sep">&#10022;</span></span>
+          <span>Feito à Mão <span class="sep">&#10022;</span></span>
+          <span>Eletrónica &amp; Elétrica <span class="sep">&#10022;</span></span>
+          <span>Sistema You-Say-We-Do <span class="sep">&#10022;</span></span>
+          <span>Projetos do Zero <span class="sep">&#10022;</span></span>
+          <span>Laser 2D em Madeira <span class="sep">&#10022;</span></span>
+          <span>Impressão 3D FDM &amp; Resina <span class="sep">&#10022;</span></span>
+          <span>Feito à Mão <span class="sep">&#10022;</span></span>
+          <span>Eletrónica &amp; Elétrica <span class="sep">&#10022;</span></span>
+          <span>Sistema You-Say-We-Do <span class="sep">&#10022;</span></span>
+          <span>Projetos do Zero <span class="sep">&#10022;</span></span>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="yswd-banner">
+          <span class="yswd-tag">// Conceito Central</span>
+          <h2>O sistema YSWD (You-Say-We-Do) elimina as barreiras entre a tua imaginação e a realidade.</h2>
+          <p>
+            Não ficas preso a um catálogo fechado. Tu descreves o que queres — nós projetamos,
+            testamos e fabricamos à medida exata das tuas especificações.
+          </p>
+        </div>
+
+        <h2 class="section-title">Áreas de Criação</h2>
+        <p class="section-subtitle">Tecnologia digital, trabalho artesanal e engenharia no mesmo estúdio.</p>
+
+        <div class="grid-cards">
+          <div class="card tilt-card hover-target">
+            <div class="card-icon">2D</div>
+            <h3>Corte &amp; Gravação Laser</h3>
+            <p>Peças em madeira, acrílico e derivados: retratos gravados, placas, lembranças e decoração personalizada.</p>
+          </div>
+          <div class="card tilt-card hover-target">
+            <div class="card-icon">3D</div>
+            <h3>Impressão 3D FDM &amp; Resina</h3>
+            <p>Peças mecânicas resistentes em filamento FDM ou miniaturas e detalhes ultra-finos em resina.</p>
+          </div>
+          <div class="card tilt-card hover-target">
+            <div class="card-icon">&#9995;</div>
+            <h3>Feito à Mão</h3>
+            <p>Acabamentos manuais, pintura artística, envelhecimento e montagem artesanal exclusiva.</p>
+          </div>
+          <div class="card tilt-card hover-target">
+            <div class="card-icon">&#9889;</div>
+            <h3>Eletrónica &amp; Elétrica</h3>
+            <p>Projetos funcionais do zero: iluminação LED, automação, reparações e protótipos interativos.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 2: SISTEMA YSWD, CORES & ESPECIFICAÇÕES -->
+    <section id="page-yswd" class="page-section">
+      <div class="container">
+        <h2 class="section-title">Como funciona o sistema <span style="color:var(--accent-orange)">YSWD</span></h2>
+        <p class="section-subtitle"><em>You-Say-We-Do</em>: total liberdade criativa em 4 passos simples.</p>
+
+        <div class="steps-grid">
+          <div class="step-box hover-target">
+            <span class="step-num">PASSO 01</span>
+            <h3>Tu dizes o que queres</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Envias uma ideia, rascunho, foto de referência ou apenas descreves o que precisas resolver.</p>
+          </div>
+          <div class="step-box hover-target">
+            <span class="step-num">PASSO 02</span>
+            <h3>Formas, Cores &amp; Medidas</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Escolhemos contigo o material (madeira, filamento FDM, resina, eletrónica), dimensões e acabamentos.</p>
+          </div>
+          <div class="step-box hover-target">
+            <span class="step-num">PASSO 03</span>
+            <h3>Projeto &amp; Orçamento</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Modelamos a peça ou o circuito, validamos cada detalhe contigo e fechamos o orçamento sem surpresas.</p>
+          </div>
+          <div class="step-box hover-target">
+            <span class="step-num">PASSO 04</span>
+            <h3>Fabrico &amp; Entrega</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Produzimos, testamos o funcionamento e entregamos a tua peça pronta a usar.</p>
+          </div>
+        </div>
+
+        <h2 class="section-title">Cores de Filamento &amp; Materiais</h2>
+        <p class="section-subtitle">Paleta base disponível em oficina (podes editar ou acrescentar cores facilmente no código).</p>
+
+        <div class="filaments-grid" id="colors-grid"><p>A carregar cores disponíveis…</p></div>
+
+        <h2 class="section-title">Especificações Técnicas</h2>
+        <p class="section-subtitle">Capacidades de produção e materiais suportados.</p>
+
+        <div class="filaments-grid" id="materials-grid"><p>A carregar materiais…</p></div>
+
+        <h2 class="section-title">Contacta a Wolfox Personalize</h2>
+        <p class="section-subtitle">Conta-nos a tua ideia e nós tratamos do resto.</p>
+
+        <div class="contact-box" style="grid-template-columns:1fr;">
+          <div>
+            <h3 style="margin-bottom:1rem; color:var(--accent-orange);">Canais Directos</h3>
+            <p id="contact-note" style="color:var(--text-muted); margin-bottom:1.5rem;">Fala directamente connosco através dos canais oficiais.</p>
+            <div id="contact-details" style="display:flex;gap:12px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PÁGINA 3: GLOSSÁRIO -->
+    <section id="page-glossario" class="page-section">
+      <div class="container">
+        <h2 class="section-title">Glossário de Trabalhos &amp; Ideias</h2>
+        <p class="section-subtitle">
+          Filtra por <strong>Classe</strong> (técnica de fabrico) e por <strong>Subclasse</strong> (tema). Clica numa peça para ampliar.
+        </p>
+
+        <div class="filter-group">
+          <span class="filter-label">1. Classe (Técnica)</span>
+          <div class="filter-bar" id="class-filters"><button class="chip active" data-filter="all">Todas as Classes</button></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">2. Subclasse (Tema)</span>
+          <div class="filter-bar" id="subclass-filters"><button class="chip sub-chip active" data-filter="all">Todos os Temas</button></div>
+        </div>
+
+        <div class="gallery-grid" id="gallery-container"></div>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>WOLFOX PERSONALIZE</strong> &mdash; Sistema YSWD (You-Say-We-Do) &bull; Feito à tua medida.</p>
+    </footer>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-card">
+      <button class="lightbox-close hover-target" onclick="closeLightbox(event, true)">&#10005;</button>
+      <div class="lightbox-media" id="lightbox-media"></div>
+      <div class="lightbox-body">
+        <div class="gallery-tags" id="lightbox-tags"></div>
+        <h3 id="lightbox-title" style="margin-bottom:0.5rem;"></h3>
+        <p id="lightbox-desc" style="color:var(--text-muted); margin-bottom:1.25rem;"></p>
+        <div id="lightbox-contact" class="contact-actions"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <button class="admin-launch" onclick="openAdmin()">Área reservada</button>
+  <div class="admin-overlay" id="admin-overlay">
+    <div class="admin-panel">
+      <button class="admin-close" onclick="closeAdmin()">Fechar ✕</button>
+      <h2>WOLFOX — Administração</h2>
+      <div id="admin-login">
+        <p>Inicia sessão com a conta de funcionário autorizada no Supabase.</p>
+        <div class="admin-grid"><label>Email<input id="admin-email" type="email" autocomplete="username"></label><label>Palavra-passe<input id="admin-password" type="password" autocomplete="current-password"></label></div>
+        <button class="btn-primary" onclick="adminLogin()">Iniciar sessão</button>
+      </div>
+      <div id="admin-workspace" hidden>
+        <div class="admin-tabs">
+          <button onclick="adminTab('products')">Produtos</button><button onclick="adminTab('categories')">Categorias</button><button onclick="adminTab('subcategories')">Subcategorias</button><button onclick="adminTab('materials')">Materiais</button><button onclick="adminTab('colors')">Cores</button><button onclick="adminTab('contacts')">Contactos</button>
+          <button onclick="adminLogout()">Terminar sessão</button>
+        </div>
+        <div id="admin-status" class="admin-status"></div>
+        <section id="tab-products">
+          <h3>Adicionar / editar produto</h3>
+          <form id="product-form" class="admin-product-form">
+            <input type="hidden" id="p-id"><label>Nome<input id="p-name" required></label><label>Categoria<select id="p-category" required></select></label><label>Subcategoria<select id="p-subcategory"><option value="">Sem subcategoria</option></select></label><label>Material<select id="p-material"><option value="">Não especificado</option></select></label><label>Preço (€)<input id="p-price" type="number" min="0" step="0.01"></label><label><input id="p-price-from" type="checkbox" style="width:auto"> Preço indicativo / desde</label><label><input id="p-featured" type="checkbox" style="width:auto"> Destacar produto</label><label><input id="p-active" type="checkbox" checked style="width:auto"> Produto activo</label><label class="wide">Descrição<textarea id="p-description"></textarea></label><label class="wide">Fotografias (podes seleccionar várias)<input id="p-images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><button class="btn-primary" type="submit">Guardar produto</button><button type="button" class="btn-outline" onclick="resetProductForm()">Limpar</button>
+          </form>
+          <h3>Produtos existentes</h3><div id="products-list" class="admin-list"></div>
+        </section>
+        <section id="tab-categories" hidden><h3>Categorias</h3><form id="categories-form"><input id="category-name" placeholder="Nome da categoria" required><input id="category-description" placeholder="Descrição"><button class="btn-primary">Adicionar categoria</button></form><div id="categories-list" class="admin-list"></div></section>
+        <section id="tab-subcategories" hidden><h3>Subcategorias</h3><form id="subcategories-form"><select id="subcategory-parent" required></select><input id="subcategory-name" placeholder="Nome da subcategoria" required><input id="subcategory-description" placeholder="Descrição"><button class="btn-primary">Adicionar subcategoria</button></form><div id="subcategories-list" class="admin-list"></div></section>
+        <section id="tab-materials" hidden><h3>Materiais</h3><form id="materials-form"><input id="material-name" placeholder="Nome do material" required><input id="material-description" placeholder="Descrição"><button class="btn-primary">Adicionar material</button></form><div id="materials-list" class="admin-list"></div></section>
+        <section id="tab-colors" hidden><h3>Cores</h3><form id="colors-form"><input id="color-name" placeholder="Nome da cor" required><input id="color-hex" type="color" value="#ff6b00"><button class="btn-primary">Adicionar cor</button></form><div id="colors-list" class="admin-list"></div></section>
+        <section id="tab-contacts" hidden><h3>Contactos públicos</h3><form id="contacts-form" class="admin-grid"><label>Telefone<input id="site-phone"></label><label>WhatsApp (com indicativo, só números)<input id="site-whatsapp"></label><label>Email<input id="site-email" type="email"></label><label>Instagram<input id="site-instagram"></label><label class="wide">Nota de contacto<textarea id="site-note"></textarea></label><button class="btn-primary">Guardar contactos</button></form></section>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://tbmsmhnflrbywzamyudt.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_IyaOglsZ2LOwidRvw-wHmw_ErXXewqV';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let categories=[], subcategories=[], materials=[], colors=[], products=[], settings={}, selectedProduct=null;
+    let classFilter='all', subFilter='all';
+    const $ = id => document.getElementById(id);
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function showPage(id){document.querySelectorAll('.page-section').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));$('page-'+id).classList.add('active');$('btn-'+id)?.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+    function status(msg){$('admin-status').textContent=msg;}
+    async function loadPublic(){
+      const [c,s,m,co,p,st]=await Promise.all([
+        db.from('categories').select('*').eq('active',true).order('name'),db.from('subcategories').select('*').eq('active',true).order('name'),db.from('materials').select('*').eq('active',true).order('name'),db.from('colors').select('*').eq('active',true).order('name'),db.from('products').select('*,categories(name),subcategories(name),materials(name),product_images(*)').eq('active',true).order('created_at',{ascending:false}),db.from('site_settings').select('*').eq('singleton',true).maybeSingle()
+      ]);
+      for(const r of [c,s,m,co,p,st])if(r.error)console.warn(r.error);
+      categories=c.data||[];subcategories=s.data||[];materials=m.data||[];colors=co.data||[];products=p.data||[];settings=st.data||{};
+      renderFilters();renderGallery();renderColors();renderMaterials();renderContacts();
+    }
+    function renderFilters(){
+      $('class-filters').innerHTML=`<button class="chip active" data-filter="all" onclick="setClassFilter('all',this)">Todas as Classes</button>`+categories.map(c=>`<button class="chip" onclick="setClassFilter('${safe(c.id)}',this)">${safe(c.name)}</button>`).join('');
+      $('subclass-filters').innerHTML=`<button class="chip sub-chip active" onclick="setSubFilter('all',this)">Todos os Temas</button>`+subcategories.filter(s=>classFilter==='all'||s.category_id===classFilter).map(s=>`<button class="chip sub-chip" onclick="setSubFilter('${safe(s.id)}',this)">${safe(s.name)}</button>`).join('');
+    }
+    function setClassFilter(id,el){classFilter=id;subFilter='all';document.querySelectorAll('#class-filters .chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderFilters();renderGallery();}
+    function setSubFilter(id,el){subFilter=id;document.querySelectorAll('#subclass-filters .chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderGallery();}
+    function renderGallery(){const list=products.filter(p=>(classFilter==='all'||p.category_id===classFilter)&&(subFilter==='all'||p.subcategory_id===subFilter));$('gallery-container').innerHTML=list.length?list.map(p=>{const imgs=(p.product_images||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0));const image=imgs.find(i=>i.is_primary)||imgs[0];return `<article class="gallery-item hover-target" onclick="openLightbox('${p.id}')"><div class="gallery-img-wrap">${image?`<img src="${safe(image.image_url)}" alt="${safe(p.name)}" loading="lazy">`:'<div class="gallery-placeholder">📷 Fotografia por adicionar</div>'}</div><div class="gallery-info"><div class="gallery-tags"><span class="tag-class">${safe(p.categories?.name||'')}</span><span class="tag-sub">${safe(p.subcategories?.name||'')}</span></div><h4>${safe(p.name)}</h4><p>${safe(p.description)}</p></div></article>`}).join(''):'<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted)">Ainda não existem produtos nesta categoria.</div>';}
+    function openLightbox(id){const p=products.find(x=>x.id===id);if(!p)return;selectedProduct=p;const imgs=(p.product_images||[]).sort((a,b)=>(a.display_order||0)-(b.display_order||0));const image=imgs.find(i=>i.is_primary)||imgs[0];$('lightbox-media').innerHTML=image?`<img src="${safe(image.image_url)}" alt="${safe(p.name)}">`:'<div class="gallery-placeholder">📷 Fotografia por adicionar</div>';$('lightbox-tags').innerHTML=`<span class="tag-class">${safe(p.categories?.name||'')}</span> <span class="tag-sub">${safe(p.subcategories?.name||'')}</span>`;$('lightbox-title').textContent=p.name;$('lightbox-desc').textContent=p.description||'';$('lightbox-contact').innerHTML=contactButtons(p.name);$('lightbox').classList.add('open');}
+    function closeLightbox(e,force){if(force||e.target.id==='lightbox')$('lightbox').classList.remove('open');}
+    function contactButtons(product=''){const msg=encodeURIComponent(`Olá, Wolfox! Gostaria de obter informações sobre: ${product}.`);let out='';if(settings.whatsapp)out+=`<a class="contact-link" target="_blank" rel="noopener" href="https://wa.me/${String(settings.whatsapp).replace(/\D/g,'')}?text=${msg}">WhatsApp</a>`;if(settings.email)out+=`<a class="contact-link secondary" href="mailto:${encodeURIComponent(settings.email)}?subject=${encodeURIComponent('Informações — '+product)}&body=${msg}">Email</a>`;if(settings.phone)out+=`<a class="contact-link secondary" href="tel:${String(settings.phone).replace(/[^+\d]/g,'')}">Telefone</a>`;return out||'<p>Os contactos serão disponibilizados em breve.</p>';}
+    function renderContacts(){$('contact-note').textContent=settings.contact_note||'Fala directamente connosco através dos canais oficiais.';let html='';if(settings.email)html+=`<p><strong>Email:</strong> ${safe(settings.email)}</p>`;if(settings.phone)html+=`<p><strong>Telefone:</strong> ${safe(settings.phone)}</p>`;if(settings.whatsapp)html+=`<p><strong>WhatsApp:</strong> ${safe(settings.whatsapp)}</p>`;if(settings.instagram)html+=`<p><strong>Instagram:</strong> ${safe(settings.instagram)}</p>`;$('contact-details').innerHTML=html+contactButtons();}
+    function renderColors(){$('colors-grid').innerHTML=colors.length?colors.map(c=>`<div class="swatch-card"><div class="swatch-circle" style="background:${safe(c.hex_code||'#888')}"></div><div class="swatch-name">${safe(c.name)}</div><div class="swatch-type">${safe(c.hex_code||'')}</div></div>`).join(''):'<p>Sem cores activas.</p>';}
+    function renderMaterials(){$('materials-grid').innerHTML=materials.length?materials.map(m=>`<div class="step-box"><h3>${safe(m.name)}</h3><p>${safe(m.description||'Material disponível na Wolfox.')}</p></div>`).join(''):'<p>Sem materiais activos.</p>';}
+    function openAdmin(){$('admin-overlay').classList.add('open');}
+    function closeAdmin(){$('admin-overlay').classList.remove('open');}
+    async function adminLogin(){const {error}=await db.auth.signInWithPassword({email:$('admin-email').value,password:$('admin-password').value});if(error){alert('Não foi possível iniciar sessão: '+error.message);return;}await showAdmin();}
+    async function adminLogout(){await db.auth.signOut();$('admin-workspace').hidden=true;$('admin-login').hidden=false;}
+    async function showAdmin(){$('admin-login').hidden=true;$('admin-workspace').hidden=false;await loadAdminData();adminTab('products');}
+    async function adminTab(tab){document.querySelectorAll('#admin-workspace section').forEach(s=>s.hidden=true);$('tab-'+tab).hidden=false;}
+    async function loadAdminData(){
+      const [c,s,m,co,p,st]=await Promise.all([db.from('categories').select('*').order('name'),db.from('subcategories').select('*,categories(name)').order('name'),db.from('materials').select('*').order('name'),db.from('colors').select('*').order('name'),db.from('products').select('*,categories(name),subcategories(name),product_images(*)').order('created_at',{ascending:false}),db.from('site_settings').select('*').eq('singleton',true).maybeSingle()]);
+      categories=c.data||[];subcategories=s.data||[];materials=m.data||[];colors=co.data||[];products=p.data||[];settings=st.data||{};
+      $('p-category').innerHTML=categories.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join('');$('subcategory-parent').innerHTML=categories.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join('');$('p-subcategory').innerHTML='<option value="">Sem subcategoria</option>'+subcategories.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join('');$('p-material').innerHTML='<option value="">Não especificado</option>'+materials.map(x=>`<option value="${x.id}">${safe(x.name)}</option>`).join('');
+      $('products-list').innerHTML=products.map(p=>`<div class="admin-row"><span><strong>${safe(p.name)}</strong><br><small>${safe(p.categories?.name||'Sem categoria')} · ${p.active?'Activo':'Inactivo'}</small></span><button onclick="editProduct('${p.id}')">Editar</button><button onclick="manageProductImages('${p.id}')">Fotografias (${(p.product_images||[]).length})</button><button onclick="toggleRecord('products','${p.id}',${!p.active})">${p.active?'Desactivar':'Activar'}</button><button onclick="deleteRecord('products','${p.id}')">Apagar</button></div>`).join('');
+      renderAdminList('categories',categories);renderAdminList('subcategories',subcategories);renderAdminList('materials',materials);renderAdminList('colors',colors);
+      $('site-phone').value=settings.phone||'';$('site-whatsapp').value=settings.whatsapp||'';$('site-email').value=settings.email||'';$('site-instagram').value=settings.instagram||'';$('site-note').value=settings.contact_note||'';
+    }
+    function renderAdminList(table,rows){const id=table==='categories'?'categories-list':table==='subcategories'?'subcategories-list':table==='materials'?'materials-list':'colors-list';$(id).innerHTML=rows.map(r=>`<div class="admin-row"><span>${safe(r.name)} ${r.hex_code?`(${safe(r.hex_code)})`:''} ${r.active===false?'— Inactivo':''}</span><button onclick="editRecord('${table}','${r.id}')">Editar</button><button onclick="toggleRecord('${table}','${r.id}',${r.active===false})">${r.active===false?'Activar':'Desactivar'}</button><button onclick="deleteRecord('${table}','${r.id}')">Apagar</button></div>`).join('');}
+    async function toggleRecord(table,id,active){const {error}=await db.from(table).update({active}).eq('id',id);if(error){status(error.message);return;}await loadAdminData();await loadPublic();}
+    async function deleteRecord(table,id){if(!confirm('Tens a certeza de que queres apagar este registo?'))return;const {error}=await db.from(table).delete().eq('id',id);if(error){status(error.message);return;}await loadAdminData();await loadPublic();}
+    $('categories-form').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('categories').insert({name:$('category-name').value.trim(),description:$('category-description').value.trim()});if(error){status(error.message);return;}e.target.reset();await loadAdminData();await loadPublic();});
+    $('subcategories-form').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('subcategories').insert({category_id:$('subcategory-parent').value,name:$('subcategory-name').value.trim(),description:$('subcategory-description').value.trim()});if(error){status(error.message);return;}e.target.reset();await loadAdminData();await loadPublic();});
+    $('materials-form').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('materials').insert({name:$('material-name').value.trim(),description:$('material-description').value.trim()});if(error){status(error.message);return;}e.target.reset();await loadAdminData();await loadPublic();});
+    $('colors-form').addEventListener('submit',async e=>{e.preventDefault();const {error}=await db.from('colors').insert({name:$('color-name').value.trim(),hex_code:$('color-hex').value});if(error){status(error.message);return;}e.target.reset();await loadAdminData();await loadPublic();});
+    $('contacts-form').addEventListener('submit',async e=>{e.preventDefault();const payload={singleton:true,phone:$('site-phone').value.trim(),whatsapp:$('site-whatsapp').value.replace(/\D/g,''),email:$('site-email').value.trim(),instagram:$('site-instagram').value.trim(),contact_note:$('site-note').value.trim(),updated_at:new Date().toISOString()};const {error}=await db.from('site_settings').update(payload).eq('singleton',true);if(error){status(error.message);return;}status('Contactos guardados.');await loadPublic();});
+    function resetProductForm(){$('product-form').reset();$('p-id').value='';$('p-active').checked=true;}
+    async function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;$('p-id').value=p.id;$('p-name').value=p.name;$('p-category').value=p.category_id||'';$('p-subcategory').value=p.subcategory_id||'';$('p-material').value=p.material_id||'';$('p-price').value=p.price??'';$('p-price-from').checked=!!p.price_from;$('p-featured').checked=!!p.featured;$('p-active').checked=!!p.active;$('p-description').value=p.description||'';window.scrollTo({top:0,behavior:'smooth'});}
+    async function editRecord(table,id){const row=({categories,subcategories,materials,colors})[table]?.find(x=>x.id===id);if(!row)return;const name=prompt('Nome:',row.name);if(name===null||!name.trim())return;const patch={name:name.trim()};if(table==='colors'){const hex=prompt('Código hexadecimal da cor:',row.hex_code||'#ff6b00');if(hex===null)return;if(!/^#[0-9a-f]{6}$/i.test(hex)){alert('Código de cor inválido. Usa o formato #RRGGBB.');return;}patch.hex_code=hex;}else{const description=prompt('Descrição:',row.description||'');if(description===null)return;patch.description=description;}const {error}=await db.from(table).update(patch).eq('id',id);if(error){status(error.message);return;}await loadAdminData();await loadPublic();}
+    async function manageProductImages(id){const p=products.find(x=>x.id===id);if(!p)return;const imgs=p.product_images||[];if(!imgs.length){alert('Este produto ainda não tem fotografias. Usa o campo Fotografias no formulário do produto para adicionar.');return;}const choices=imgs.map((im,i)=>`${i+1}. ${im.is_primary?'[PRINCIPAL] ':''}${im.image_url}`).join('\n');const pick=prompt('Para remover uma fotografia, escreve o número correspondente. Para definir a principal, escreve P seguido do número.\n\n'+choices);if(!pick)return;const match=pick.trim().match(/^([pP])?(\d+)$/);if(!match)return alert('Opção inválida.');const idx=Number(match[2])-1;const im=imgs[idx];if(!im)return alert('Número inexistente.');if(match[1]){await db.from('product_images').update({is_primary:false}).eq('product_id',id);const {error}=await db.from('product_images').update({is_primary:true}).eq('id',im.id);if(error)status(error.message);}else{if(!confirm('Apagar esta fotografia?'))return;const marker='/object/public/wolfox-images/';const pos=im.image_url.indexOf(marker);if(pos>=0){const path=decodeURIComponent(im.image_url.slice(pos+marker.length));const del=await db.storage.from('wolfox-images').remove([path]);if(del.error){status('Falhou a remoção do ficheiro: '+del.error.message);return;}}const {error}=await db.from('product_images').delete().eq('id',im.id);if(error)status(error.message);}await loadAdminData();await loadPublic();}
+    $('product-form').addEventListener('submit',async e=>{e.preventDefault();const id=$('p-id').value;const payload={name:$('p-name').value.trim(),category_id:$('p-category').value||null,subcategory_id:$('p-subcategory').value||null,material_id:$('p-material').value||null,price:$('p-price').value===''?null:Number($('p-price').value),price_from:$('p-price-from').checked,featured:$('p-featured').checked,active:$('p-active').checked,description:$('p-description').value.trim(),updated_at:new Date().toISOString()};let result=id?await db.from('products').update(payload).eq('id',id).select().single():await db.from('products').insert(payload).select().single();if(result.error){status(result.error.message);return;}const productId=result.data.id;const files=[...$('p-images').files];for(let i=0;i<files.length;i++){const f=files[i];const ext=f.name.split('.').pop().toLowerCase();const path=`${productId}/${crypto.randomUUID()}.${ext}`;const up=await db.storage.from('wolfox-images').upload(path,f,{upsert:false,contentType:f.type});if(up.error){status('Produto guardado, mas falhou uma fotografia: '+up.error.message);continue;}const pub=db.storage.from('wolfox-images').getPublicUrl(path).data.publicUrl;const ins=await db.from('product_images').insert({product_id:productId,image_url:pub,is_primary:i===0,display_order:i});if(ins.error)status(ins.error.message);}status('Produto guardado.');resetProductForm();await loadAdminData();await loadPublic();});
+    document.addEventListener('DOMContentLoaded',async()=>{await loadPublic();const {data}=await db.auth.getSession();if(data.session)await showAdmin();});
+    /* Fundo animado original */
+    const canvas=document.getElementById('interactive-bg'),ctx=canvas.getContext('2d');let width=0,height=0,particles=[];const mouse={x:-999,y:-999,targetX:-999,targetY:-999};
+    function resizeCanvas(){width=canvas.width=innerWidth;height=canvas.height=innerHeight;particles=[];for(let i=0;i<Math.min(90,Math.floor(width/12));i++)particles.push({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.5,vy:(Math.random()-.5)*.5,size:Math.random()*2+1});}
+    function animateBg(){ctx.clearRect(0,0,width,height);for(let i=0;i<particles.length;i++){const p=particles[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>width)p.vx*=-1;if(p.y<0||p.y>height)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle='rgba(255,107,0,.55)';ctx.fill();for(let j=i+1;j<particles.length;j++){const q=particles[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<100){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(212,163,115,${(1-d/100)*.12})`;ctx.stroke();}}}requestAnimationFrame(animateBg);}
+    window.addEventListener('resize',resizeCanvas);window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;const r=$('cursor-ring');r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';});resizeCanvas();animateBg();
+    document.addEventListener('mouseover',e=>{if(e.target.closest('.hover-target'))$('cursor-ring').classList.add('hovering');});document.addEventListener('mouseout',e=>{if(e.target.closest('.hover-target'))$('cursor-ring').classList.remove('hovering');});
+  </script>
+</body>
+</html>
